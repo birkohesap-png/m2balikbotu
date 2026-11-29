@@ -7,14 +7,13 @@ import Alt from '../Alt';
 export const metadata = sayfaMeta({
   baslik: 'Güncellemeler — K34 Metin2 Balık Botu Sürüm Notları',
   aciklama:
-    'K34 Metin2 Balık Botu ve K34 PvP sürüm notları: Telegram’dan tam kontrol, GM nöbeti, ' +
-    'Balık Yapboz botu, PvP sürümü, MultiAcc ve güvenlik yeniliklerinin tam listesi.',
+    'K34 Metin2 Balık Botu sürüm notları: Telegram’dan tam kontrol, GM nöbeti, ' +
+    'Balık Yapboz botu, MultiAcc ve güvenlik yeniliklerinin tam listesi.',
   yol: '/guncellemeler',
 });
 
-// PvP surumleri ayni listede; etiket ve capa (id) urune gore ayrilir.
-const etiket = (g) => (g.urun === 'pvp' ? 'PvP v' : 'v') + g.surum;
-const capa = (g) => (g.urun === 'pvp' ? 'pvp-v' : 'v') + g.surum;
+const etiket = (g) => 'v' + g.surum;
+const capa = (g) => 'v' + g.surum;
 
 const tarihYaz = (t) =>
   new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -44,7 +43,7 @@ export default function GuncellemelerSayfa() {
       <article className="ic-sayfa">
         <div className="sar">
           <nav className="kirinti" aria-label="Sayfa yolu">
-            <Link href="/">Ana Sayfa</Link>
+            <Link href="/tr">Ana Sayfa</Link>
             <span>/</span>
             <span>Güncellemeler</span>
           </nav>
@@ -77,9 +76,8 @@ export default function GuncellemelerSayfa() {
           </ol>
 
           <p style={{ marginTop: 34 }}>
-            <Link href="/yapboz-botu" className="ic-link">Balık Yapboz botunu</Link> ve{' '}
-            <Link href="/pvp-balik-botu" className="ic-link">K34 PvP sürümünü</Link> ayrıntılı
-            incelemek istersen kendi sayfalarında video kaydıyla anlattık.
+            <Link href="/yapboz-botu" className="ic-link">Balık Yapboz botunu</Link> ayrıntılı
+            incelemek istersen kendi sayfasında video kaydıyla anlattık.
             Duyuruları anında görmek için Telegram grubumuza{' '}
             <a href={SITE.telegramGrupUrl} target="_blank" rel="noopener" className="ic-link">
               @{SITE.telegramGrup}

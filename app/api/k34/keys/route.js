@@ -36,6 +36,7 @@ export async function GET(req) {
       COUNT(*) FILTER (WHERE NOT iptal AND bitis > NOW())::int AS aktif,
       COUNT(*) FILTER (WHERE urun = 'tr')::int AS tr,
       COUNT(*) FILTER (WHERE urun = 'pvp')::int AS pvp,
+      COUNT(*) FILTER (WHERE urun = 'rascal')::int AS rascal,
       COUNT(*) FILTER (WHERE urun = '')::int AS secilmemis,
       COUNT(*) FILTER (WHERE urun = '' AND son_urun <> '')::int AS atanabilir,
       COUNT(*) FILTER (WHERE haftasonu_serbest)::int AS haftasonu_serbest
@@ -59,12 +60,13 @@ export async function POST(req) {
   const adet = Math.max(1, Math.min(50, parseInt(g.adet, 10) || 1));
   const musteri = String(g.musteri || '').slice(0, 120);
   const aciklama = String(g.aciklama || '').slice(0, 300);
-  // Istege bagli elle ayar (bos ise pakete gore)
-  const cihaz = Math.max(1, Math.min(64, parseInt(g.max_cihaz, 10) || p.cihaz));
-  const saat = Math.max(1, Math.min(24 * 400, parseInt(g.sure_saat, 10) || p.saat));
-
-  // (3 Eki 2026) Yeni anahtar MUTLAKA bir urune ait: 'tr' | 'pvp' (varsayilan tr).
+  // (3 Eki 2026) Yeni anahtar MUTLAKA bir urune ait: 'tr' | 'pvp' | 'rascal' (varsayilan tr).
   const urun = lisansUrunNormal(g.urun) || 'tr';
+
+  // Istege bagli elle ayar (bos ise pakete gore). Rascal varsayilani TEK PC
+  // (anahtar arkadasa verilip ikinci bilgisayarda calistirilamasin).
+  const cihaz = Math.max(1, Math.min(64, parseInt(g.max_cihaz, 10) || (urun === 'rascal' ? 1 : p.cihaz)));
+  const saat = Math.max(1, Math.min(24 * 400, parseInt(g.sure_saat, 10) || p.saat));
 
   const uretilen = [];
   for (let i = 0; i < adet; i++) {

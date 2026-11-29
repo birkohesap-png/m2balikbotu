@@ -74,9 +74,16 @@ export async function PATCH(req, { params }) {
       break;
     }
     case 'urun': {
-      // (3 Eki 2026) Anahtarin calisacagi bot: 'tr' | 'pvp' | '' (secilmemis = ikisi).
+      // (3 Eki 2026) Anahtarin calisacagi bot: 'tr' | 'pvp' | 'rascal' | '' (secilmemis = TR+PvP).
       const urun = lisansUrunNormal(g.urun);
-      await sql`UPDATE lisanslar SET urun = ${urun} WHERE id = ${id}`;
+      if (urun === 'rascal') {
+        // Rascal = tek PC. Fazla bagli cihaz kalmasin: limit 1'e iner, eski
+        // cihaz kayitlari silinir (ilk acan PC yeniden kilitlenir).
+        await sql`UPDATE lisanslar SET urun = ${urun}, max_cihaz = 1 WHERE id = ${id}`;
+        await sql`DELETE FROM cihazlar WHERE lisans_id = ${id}`;
+      } else {
+        await sql`UPDATE lisanslar SET urun = ${urun} WHERE id = ${id}`;
+      }
       break;
     }
     case 'haftasonu': {

@@ -34,15 +34,22 @@ function sureKisa(sn) {
 }
 
 /** Bir cihazin gunluk limit durumu (calisma / dinlenme). */
-// TR / PvP / secilmemis rozeti (tablo, sayaclar ve detay butonlari)
+// TR / PvP / Rascal / secilmemis rozeti (tablo, sayaclar ve detay butonlari)
 function urunRozet(u) {
   const renk =
     u === 'pvp'
       ? { color: '#ff9f43', borderColor: 'rgba(255,159,67,.45)', background: 'rgba(255,159,67,.1)' }
-      : u === 'tr'
-        ? { color: '#f9e39c', borderColor: 'rgba(231,193,99,.4)', background: 'rgba(231,193,99,.1)' }
-        : { color: 'var(--gri2)', borderColor: 'rgba(255,255,255,.12)', background: 'transparent' };
+      : u === 'rascal'
+        ? { color: '#b79cff', borderColor: 'rgba(160,130,255,.5)', background: 'rgba(160,130,255,.12)' }
+        : u === 'tr'
+          ? { color: '#f9e39c', borderColor: 'rgba(231,193,99,.4)', background: 'rgba(231,193,99,.1)' }
+          : { color: 'var(--gri2)', borderColor: 'rgba(255,255,255,.12)', background: 'transparent' };
   return { display: 'inline-block', fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 6, border: '1px solid', ...renk };
+}
+
+// Urun kodu -> kisa ad (rozet ve bildirimler icin)
+function urunAd(u) {
+  return u === 'pvp' ? 'PvP' : u === 'rascal' ? 'Rascal' : u === 'tr' ? 'TR' : '—';
 }
 
 function limitDurum(c, limitSaat) {
@@ -153,7 +160,7 @@ export default function Admin() {
       setUretilen(d.anahtarlar);
       setYeni({ ...yeni, adet: 1, musteri: '', aciklama: '' });
       yukle(ara);
-      bildir(d.anahtarlar.length + ' ' + (d.urun === 'pvp' ? 'PvP' : 'TR') + ' anahtarı üretildi');
+      bildir(d.anahtarlar.length + ' ' + urunAd(d.urun) + ' anahtarı üretildi');
     }
   }
 
@@ -300,10 +307,15 @@ export default function Admin() {
               <select
                 value={yeni.urun}
                 onChange={(e) => setYeni({ ...yeni, urun: e.target.value })}
-                style={{ ...S.input, ...(yeni.urun === 'pvp' ? { borderColor: 'rgba(255,159,67,.55)' } : {}) }}
+                style={{
+                  ...S.input,
+                  ...(yeni.urun === 'pvp' ? { borderColor: 'rgba(255,159,67,.55)' } : {}),
+                  ...(yeni.urun === 'rascal' ? { borderColor: 'rgba(160,130,255,.6)' } : {}),
+                }}
               >
                 <option value="tr">K34 TR</option>
                 <option value="pvp">K34 PvP</option>
+                <option value="rascal">K34 Rascal (Launcher · tek PC)</option>
               </select>
             </label>
             <label style={S.lbl}>
@@ -392,6 +404,7 @@ export default function Admin() {
             <span style={S.bilgi}>
               <span style={urunRozet('tr')}>TR</span> <b>{ist.tr ?? 0}</b> ·{' '}
               <span style={urunRozet('pvp')}>PvP</span> <b>{ist.pvp ?? 0}</b> ·{' '}
+              <span style={urunRozet('rascal')}>Rascal</span> <b>{ist.rascal ?? 0}</b> ·{' '}
               <span style={urunRozet('')}>Seçilmemiş</span> <b>{ist.secilmemis ?? 0}</b> · Hafta sonu serbest:{' '}
               <b>{ist.haftasonu_serbest ?? 0}</b>
             </span>
@@ -448,10 +461,10 @@ export default function Admin() {
                           </code>
                         </td>
                         <td style={{ ...S.td, whiteSpace: 'nowrap' }}>
-                          <span style={urunRozet(l.urun)}>{l.urun === 'pvp' ? 'PvP' : l.urun === 'tr' ? 'TR' : '—'}</span>
+                          <span style={urunRozet(l.urun)}>{urunAd(l.urun)}</span>
                           {!l.urun && l.son_urun && (
                             <span style={{ fontSize: 10.5, color: 'var(--gri2)', marginLeft: 5 }} title="Seçilmemiş — en son görüldüğü bot">
-                              ({l.son_urun === 'pvp' ? 'PvP' : 'TR'}?)
+                              ({urunAd(l.son_urun)}?)
                             </span>
                           )}
                         </td>
@@ -513,7 +526,7 @@ export default function Admin() {
                               <div style={{ color: 'var(--gri2)', fontSize: 12.5 }}>Henüz hiçbir bilgisayarda açılmamış.</div>
                             )}
                             {cihazlar.map((c) => {
-                              const ld = limitDurum(c, l.urun === 'pvp' ? 0 : l.gunluk_limit_saat);
+                              const ld = limitDurum(c, l.urun === 'pvp' || l.urun === 'rascal' ? 0 : l.gunluk_limit_saat);
                               return (
                               <div key={c.id} style={S.cihaz}>
                                 <code style={{ fontSize: 11.5, color: 'var(--altin2)' }}>{c.hwid}</code>
@@ -611,11 +624,22 @@ export default function Admin() {
                               {[
                                 ['tr', 'TR'],
                                 ['pvp', 'PvP'],
-                                ['', 'Seçilmemiş (ikisi de)'],
+                                ['rascal', 'Rascal'],
+                                ['', 'Seçilmemiş (TR + PvP)'],
                               ].map(([u, ad]) => (
                                 <button
                                   key={ad}
-                                  onClick={() => (l.urun || '') !== u && islem(l.id, { islem: 'urun', urun: u })}
+                                  onClick={() => {
+                                    if ((l.urun || '') === u) return;
+                                    if (
+                                      u === 'rascal' &&
+                                      !confirm(
+                                        'Bu anahtar RASCAL yapılsın mı?\n\n• Yalnız K34 Rascal Launcher\'da çalışır (TR/PvP botlarında çalışmaz)\n• Tek PC\'ye kilitlenir (cihaz limiti 1, bağlı cihazlar sıfırlanır)'
+                                      )
+                                    )
+                                      return;
+                                    islem(l.id, { islem: 'urun', urun: u });
+                                  }}
                                   style={(l.urun || '') === u ? { ...S.mini, ...urunRozet(u), padding: '5px 10px' } : S.mini}
                                 >
                                   {(l.urun || '') === u ? '● ' : ''}
@@ -624,12 +648,18 @@ export default function Admin() {
                               ))}
                               {l.son_urun && (
                                 <span style={S.bilgi}>
-                                  en son görüldüğü bot: <b>{l.son_urun === 'pvp' ? 'PvP' : 'TR'}</b>
+                                  en son görüldüğü bot: <b>{urunAd(l.son_urun)}</b>
                                 </span>
                               )}
                               {l.urun === 'pvp' && (
                                 <span style={{ ...S.bilgi, color: '#ff9f43' }}>
                                   PvP: hafta sonu kısıtı ve günlük limit uygulanmaz
+                                </span>
+                              )}
+                              {l.urun === 'rascal' && (
+                                <span style={{ ...S.bilgi, color: '#b79cff' }}>
+                                  Rascal: yalnız Launcher'da çalışır · katı tek PC kilidi (otomatik devir yok) — başka PC'ye
+                                  geçmek için &quot;cihazları sıfırla&quot;
                                 </span>
                               )}
                             </div>

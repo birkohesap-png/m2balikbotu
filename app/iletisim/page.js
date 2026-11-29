@@ -34,7 +34,7 @@ export default function IletisimSayfa() {
       <article className="ic-sayfa">
         <div className="sar">
           <nav className="kirinti" aria-label="Sayfa yolu">
-            <Link href="/">Ana Sayfa</Link>
+            <Link href="/tr">Ana Sayfa</Link>
             <span>/</span>
             <span>İletişim</span>
           </nav>

@@ -27,8 +27,7 @@ function youtubeVideo(v) {
 }
 
 const VIDEOLU = {
-  '/': [youtubeVideo(VIDEOLAR.tanitim), youtubeVideo(VIDEOLAR.pvp)],
-  '/pvp-balik-botu': [youtubeVideo(VIDEOLAR.pvp)],
+  '/': [youtubeVideo(VIDEOLAR.tanitim)],
   '/yapboz-botu': [
     {
       title: xml(YAPBOZ.video.baslik),

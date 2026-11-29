@@ -1,0 +1,13 @@
+K34 PvP sitesi gorselleri — bu klasore bu ADLARLA at (PNG veya JPG):
+
+  hero.jpg            -> ust bannerdaki Metin2 gorseli (genis, ~1600x900)
+  akilli-hedef.png    -> "Akilli Hedef ve tam otonom farm" panel ekrani
+  koruma.png          -> "Koruma ve oyuncu algilama" panel ekrani
+  rota.png            -> "Rota ve mini harita" panel ekrani
+  toplama.png         -> "Filtreli esya toplama" panel ekrani
+  duello.png          -> "Duello" panel ekrani
+  skill-binek.png     -> "Otomatik skill ve binek" panel ekrani
+  ek-araclar.png      -> "Ek araclar" panel ekrani
+  balikci.png         -> "Otomatik balikci" panel ekrani
+
+Ayni adla ustune yazman yeterli; site otomatik kullanir.

@@ -8,6 +8,7 @@ import {
   lisansUrunNormal,
   urunUyumlu,
   urunKurallari,
+  katiCihazKilidi,
 } from '../lib/urun.js';
 
 test('urun gondermeyen (eski/TR) bot -> tr', () => {
@@ -47,9 +48,10 @@ test('botUrunu: User-Agent ile bot tespiti (mevcut botlar zaten gonderiyor)', ()
   assert.equal(botUrunu('Mozilla/5.0 K34PvP/2.0'), 'tr'); // yalniz BASTA ise PvP
 });
 
-test('lisansUrunNormal: yalniz tr | pvp | bos (secilmemis)', () => {
+test('lisansUrunNormal: yalniz tr | pvp | rascal | bos (secilmemis)', () => {
   assert.equal(lisansUrunNormal('PVP'), 'pvp');
   assert.equal(lisansUrunNormal(' tr '), 'tr');
+  assert.equal(lisansUrunNormal(' Rascal '), 'rascal');
   assert.equal(lisansUrunNormal(''), '');
   assert.equal(lisansUrunNormal('her ikisi'), '');
   assert.equal(lisansUrunNormal(undefined), '');
@@ -77,6 +79,45 @@ test('urunKurallari: PvP de gunluk limit ve hafta sonu kisiti YOK', () => {
   assert.deepEqual(urunKurallari({ lisansUrun: '', botUrun: 'tr', limitSaat: 14, haftasonuSerbest: true }), {
     urun: 'tr',
     limitSaat: 14,
+    haftasonuSerbest: true,
+  });
+});
+
+/* ---------------- (11 Eki 2026) RASCAL LAUNCHER ---------------- */
+
+test('botUrunu: K34Rascal UA -> rascal (yalniz basta)', () => {
+  assert.equal(botUrunu('K34Rascal/1.0'), 'rascal');
+  assert.equal(botUrunu('k34rascal/2.3'), 'rascal');
+  assert.equal(botUrunu('Mozilla/5.0 K34Rascal/1.0'), 'tr');
+  // PvP tespiti bozulmadi
+  assert.equal(botUrunu('K34PvP/2.0'), 'pvp');
+});
+
+test('urunUyumlu: Rascal Launcher YALNIZ rascal anahtarini kabul eder', () => {
+  assert.equal(urunUyumlu('rascal', 'rascal'), true);
+  assert.equal(urunUyumlu('tr', 'rascal'), false); // k34tr gecmez
+  assert.equal(urunUyumlu('pvp', 'rascal'), false); // k34pvp gecmez
+  assert.equal(urunUyumlu('', 'rascal'), false); // secilmemis eski anahtar da gecmez
+  assert.equal(urunUyumlu(null, 'rascal'), false);
+});
+
+test('urunUyumlu: Rascal anahtari TR/PvP botlarinda calismaz', () => {
+  assert.equal(urunUyumlu('rascal', 'tr'), false);
+  assert.equal(urunUyumlu('rascal', 'pvp'), false);
+});
+
+test('katiCihazKilidi: yalniz rascal', () => {
+  assert.equal(katiCihazKilidi('rascal'), true);
+  assert.equal(katiCihazKilidi('RASCAL'), true);
+  assert.equal(katiCihazKilidi('pvp'), false);
+  assert.equal(katiCihazKilidi('tr'), false);
+  assert.equal(katiCihazKilidi(''), false);
+});
+
+test('urunKurallari: Rascal da gunluk limit ve hafta sonu kisiti YOK', () => {
+  assert.deepEqual(urunKurallari({ lisansUrun: 'rascal', botUrun: 'rascal', limitSaat: 14, haftasonuSerbest: false }), {
+    urun: 'rascal',
+    limitSaat: 0,
     haftasonuSerbest: true,
   });
 });

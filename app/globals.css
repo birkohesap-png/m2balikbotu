@@ -9,7 +9,11 @@
   --r:18px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+/* scroll-behavior:smooth BILEREK YOK: uzun sayfalarda capa baglantisina
+   basildiginda tarayici ~2 sn hicbir sey yapmadan bekleyip sonra zipliyordu,
+   buton olu gorunuyordu. Aninda zipla. scroll-padding ust menunun hedefi
+   ortmemesi icin kalir. */
+html{scroll-padding-top:84px}
 body{
   background:var(--bg); color:var(--beyaz);
   font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
@@ -584,7 +588,7 @@ button.btn-hayalet{background:rgba(255,255,255,.03)}
 }
 
 /* ==================================================================
-   (3 Eki 2026) Dikey yapboz videosu + K34 PvP vurgusu (turuncu)
+   (3 Eki 2026) Dikey yapboz videosu
    ================================================================== */
 .video-dikey{
   width:100%;max-width:340px;height:auto;aspect-ratio:540/960;border-radius:16px;
@@ -592,52 +596,277 @@ button.btn-hayalet{background:rgba(255,255,255,.03)}
 }
 .yapboz-figur .video-dikey{margin:0}
 
-.hero-pvp{
-  display:inline-flex;align-items:center;gap:10px;margin:-14px 0 28px;
-  padding:8px 16px 8px 8px;border-radius:100px;border:1px solid rgba(255,159,67,.35);
-  background:rgba(255,159,67,.07);color:var(--beyaz);font-size:13.5px;line-height:1.4;
-  transition:border-color .2s,transform .2s
-}
-.hero-pvp:hover{border-color:rgba(255,159,67,.75);transform:translateY(-1px)}
-.hero-pvp b{color:#ffb469}
-.hero-pvp-rozet{
-  flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:#2a1600;
-  background:linear-gradient(135deg,#ffc58a,#ff9f43);padding:4px 9px;border-radius:100px
-}
-
-.pvp-yazi{
-  background:linear-gradient(135deg,#ffd29c,#ff9f43 50%,#e0702a);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent
-}
-.etiket-pvp{color:#ffb469;border-color:rgba(255,159,67,.35);background:rgba(255,159,67,.07)}
-.btn-pvp,button.btn-pvp{
-  background:linear-gradient(135deg,#ffc58a,#ff9f43 50%,#e0702a);color:#2a1600;
-  box-shadow:0 16px 40px -18px rgba(255,159,67,.85)
-}
-.btn-pvp:hover{transform:translateY(-2px)}
-.pvp-ic{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
-.pvp-liste{list-style:none;display:grid;gap:14px}
-.pvp-liste li{display:flex;gap:12px;align-items:flex-start}
-.pvp-liste svg{flex:0 0 auto;width:20px;height:20px;stroke:#ff9f43;fill:none;stroke-width:2.4;margin-top:2px}
-.pvp-liste b{display:block;font-size:15px;margin-bottom:3px}
-.pvp-liste span{color:var(--gri);font-size:13.5px;line-height:1.65}
-.pvp-figur{margin:30px 0 0;max-width:900px}
-.pvp-figur figcaption{color:var(--gri2);font-size:13px;line-height:1.7;margin-top:14px}
-.pvp-tablo th{width:auto}
-.pvp-tablo thead th{color:var(--beyaz);font-weight:800}
-.pvp-tablo td:last-child{color:#ffd29c}
-@media(max-width:900px){
-  .pvp-ic{grid-template-columns:1fr}
-}
 @media(max-width:560px){
-  .hero-pvp{font-size:12.5px;margin-top:-18px}
   .video-dikey{max-width:280px}
 }
 
-/* Menu 7 ogeye cikti (PvP Botu): orta genislikte (981-1240px) iki satira
+/* Menu ogeleri: orta genislikte (981-1240px) iki satira
    kaymasin. 980px alti zaten gizli (mobil). */
 .menu a{white-space:nowrap}
 @media(max-width:1240px){
   .menu{gap:2px}
   .menu a{padding-left:9px;padding-right:9px;font-size:13px}
+}
+
+/* ==================================================================
+   K34 PvP — tam otonom farm botu sayfasi (/)
+   Sicak amber palet. Butun kurallar .pvp-* / .urun-sec altinda
+   kapsullu oldugu icin TR sitesinin lacivert temasina KARISMAZ.
+   ================================================================== */
+.pvp-hero,
+.pvp-destek,
+.pvp-sunucu,
+.pvp-video-bolum,
+.pvp-panel,
+.pvp-paket-bolum,
+.pvp-son{
+  --p-bg:#17100d; --p-bg2:#1d1512; --p-kart:#201713;
+  --p-kenar:rgba(240,168,80,.17); --p-kenar2:rgba(240,168,80,.34);
+  --p-altin:#f0a850; --p-altin2:#ffc584; --p-yazi:#f4ece4; --p-gri:#a89486;
+}
+
+/* ------------------------------- hero ------------------------------- */
+.pvp-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(160deg,#2d1c14,#17100d 72%);
+  border-bottom:1px solid var(--p-kenar);
+  padding:clamp(46px,7vw,84px) 0 clamp(52px,8vw,92px);
+  min-height:clamp(400px,42vw,560px);display:flex;align-items:center;
+}
+/* Gorsel sagda, yazi solda. Gorsel yoksa degrade kalir, sayfa yine duzgun. */
+.pvp-hero-gorsel{
+  position:absolute;inset:0;z-index:-1;
+  background-image:
+    linear-gradient(100deg,#17100d 14%,rgba(23,16,13,.90) 38%,rgba(23,16,13,.30) 64%,transparent 88%),
+    url('/pvp/hero.webp');
+  background-size:cover,cover;
+  background-position:center,center right;
+  background-repeat:no-repeat,no-repeat;
+}
+/* Sar genisliginde kalir; sadece YAZI blogu 620px'e sinirlanir ki gorselin
+   sag tarafindaki savasci/metin tasi acikta kalsin. */
+.pvp-hero-ic{position:relative}
+.pvp-hero h1,.pvp-ozet{max-width:620px}
+.pvp-ustbaslik{
+  display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:3px;
+  text-transform:uppercase;color:var(--p-altin);margin-bottom:14px
+}
+.pvp-marka{
+  font-size:clamp(54px,10vw,100px);font-weight:900;line-height:.92;letter-spacing:-3px;
+  color:#fff;margin-bottom:clamp(16px,3vw,28px);text-shadow:0 18px 50px rgba(0,0,0,.6)
+}
+.pvp-hero h1{
+  font-size:clamp(27px,4.6vw,45px);font-weight:800;line-height:1.15;
+  letter-spacing:-.8px;color:var(--p-yazi)
+}
+.pvp-altin{color:var(--p-altin2)}
+.pvp-ozet{margin-top:15px;color:var(--p-gri);font-size:15.5px}
+.pvp-hero-btn{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+
+/* --------------------------- destek seridi --------------------------- */
+.pvp-destek{background:var(--p-bg2);border-bottom:1px solid var(--p-kenar)}
+.pvp-destek-ic{display:grid;grid-template-columns:1fr 1fr}
+.pvp-destek-oge{padding:22px 30px;font-size:14.5px;line-height:1.6;color:var(--p-gri)}
+.pvp-destek-oge:first-child{padding-left:0}
+.pvp-destek-oge+.pvp-destek-oge{border-left:1px solid var(--p-kenar)}
+.pvp-destek-oge b{color:var(--p-altin);font-weight:800}
+
+/* ------------------------------ sunucular ------------------------------ */
+.pvp-sunucu{background:var(--p-bg);border-bottom:1px solid var(--p-kenar)}
+.pvp-sunucu-ic{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:26px 0}
+.pvp-sunucu-yazi h2{font-size:19px;color:var(--p-yazi);margin-bottom:4px}
+.pvp-sunucu-yazi p{font-size:13px;color:var(--p-gri);max-width:210px;line-height:1.5}
+.pvp-sunucu-liste{list-style:none;display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.pvp-sunucu-liste li{
+  padding:12px 26px;border-radius:9px;border:1px solid var(--p-kenar2);
+  background:rgba(240,168,80,.07);color:var(--p-altin2);
+  font-weight:700;font-size:14.5px;white-space:nowrap;
+  transition:background .2s,transform .2s
+}
+.pvp-sunucu-liste li:hover{background:rgba(240,168,80,.14);transform:translateY(-2px)}
+/* Sunucuya ozel eklentisi olan sunucu (ornek: Hard2 -> Tek Atma) */
+.pvp-sunucu-ozel{
+  display:inline-flex;align-items:center;gap:10px;
+  border-color:var(--p-altin);background:rgba(240,168,80,.12)
+}
+.pvp-sunucu-etiket{
+  padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;
+  letter-spacing:.8px;text-transform:uppercase;color:#2a1600;
+  background:linear-gradient(135deg,#ffc584,#f0a850 60%,#dd8c34)
+}
+
+/* -------------------------------- video -------------------------------- */
+.pvp-video-bolum{background:var(--p-bg2);padding:clamp(44px,6vw,72px) 0}
+.pvp-video-cerceve{
+  position:relative;width:min(900px,100%);margin:0 auto;aspect-ratio:16/9;
+  border-radius:14px;overflow:hidden;border:1px solid var(--p-kenar);
+  background:#0d0907;box-shadow:0 34px 80px -40px rgba(0,0,0,.95)
+}
+.pvp-video-cerceve iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pvp-video-not{
+  text-align:center;color:var(--p-gri);font-size:12.5px;margin-top:14px;font-style:italic
+}
+
+/* --------------------------- kontrol paneli --------------------------- */
+.pvp-panel,.pvp-paket-bolum{background:var(--p-bg)}
+.pvp-panel{padding:clamp(48px,6vw,78px) 0}
+.pvp-bolum-bas{margin-bottom:30px}
+.pvp-bolum-bas h2{font-size:clamp(26px,3.6vw,36px);color:var(--p-yazi);letter-spacing:-.6px}
+.pvp-bolum-bas p{color:var(--p-gri);font-size:15px;margin-top:8px;max-width:640px}
+
+.pvp-izgara{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:start}
+.pvp-kart{
+  background:var(--p-kart);border:1px solid var(--p-kenar);border-radius:14px;
+  padding:24px;display:flex;flex-direction:column;
+  transition:border-color .22s,transform .22s,box-shadow .22s
+}
+.pvp-kart:hover{
+  border-color:var(--p-kenar2);transform:translateY(-3px);
+  box-shadow:0 28px 60px -38px rgba(240,168,80,.55)
+}
+.pvp-kart h3{font-size:19.5px;color:var(--p-altin2);margin-bottom:12px;letter-spacing:-.3px}
+.pvp-kart-metin{
+  color:var(--p-gri);font-size:14px;line-height:1.7;
+  border-left:2px solid var(--p-kenar2);padding-left:14px
+}
+.pvp-ekler{display:grid;gap:14px;margin-top:18px}
+.pvp-ekler b{display:block;color:var(--p-altin);font-size:14.5px;margin-bottom:4px}
+.pvp-ekler span{color:var(--p-gri);font-size:13.5px;line-height:1.65}
+
+/* Panel ekran goruntusu cercevesi */
+.pvp-sok{
+  margin-top:18px;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);background:#0d0907;line-height:0
+}
+.pvp-sok img{width:100%;height:auto;display:block}
+
+/* Sunucuya ozel kisit uyarisi (ornek: Tek Atma yalnizca Hard2) */
+.pvp-uyari{
+  display:flex;align-items:flex-start;gap:10px;margin-top:16px;
+  padding:12px 14px;border-radius:10px;
+  border:1px solid rgba(240,168,80,.32);
+  background:linear-gradient(135deg,rgba(240,168,80,.12),rgba(240,168,80,.05));
+  color:var(--p-altin2);font-size:13.5px;line-height:1.6;font-weight:600
+}
+.pvp-uyari svg{
+  flex:none;width:17px;height:17px;margin-top:1px;
+  stroke:var(--p-altin);fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round
+}
+
+.pvp-kart-altyazi{
+  margin-top:14px;padding-top:14px;border-top:1px solid var(--p-kenar);
+  color:var(--p-gri);font-size:13px
+}
+
+/* ------------------------------ paketler ------------------------------ */
+.pvp-paket-bolum{padding:clamp(48px,6vw,78px) 0;border-top:1px solid var(--p-kenar)}
+.pvp-paketler{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pvp-paket{
+  position:relative;overflow:hidden;
+  background:var(--p-kart);border:1px solid var(--p-kenar);border-radius:13px;
+  padding:22px;display:flex;flex-direction:column;gap:7px;
+  transition:border-color .22s,transform .22s
+}
+.pvp-paket:hover{border-color:var(--p-kenar2);transform:translateY(-3px)}
+.pvp-paket-vurgu{border-color:var(--p-altin);background:rgba(240,168,80,.06)}
+.pvp-paket-ad{color:var(--p-yazi);font-size:14.5px;font-weight:700}
+.pvp-paket-fiyat{color:var(--p-altin2);font-size:27px;font-weight:900;letter-spacing:-.8px}
+.pvp-paket-sure{color:var(--p-gri);font-size:12.5px;line-height:1.5}
+
+/* Ust kosede serit: paketin sunucu kisiti (ornek: Sadece Hard2) */
+.pvp-paket-rozet{
+  position:absolute;top:0;right:0;
+  padding:6px 13px;border-radius:0 13px 0 12px;
+  font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;
+  color:#2a1600;background:linear-gradient(135deg,#ffc584,#f0a850 60%,#dd8c34);
+  box-shadow:0 10px 26px -12px rgba(240,168,80,.9)
+}
+/* Rozet varken ilk satir serit altina kaymasin */
+.pvp-paket-rozet+.pvp-paket-ad{padding-right:92px;min-height:20px}
+
+.pvp-paket-not{
+  display:flex;align-items:flex-start;gap:8px;
+  margin-top:auto;padding-top:14px;border-top:1px solid var(--p-kenar);
+  color:var(--p-gri);font-size:12px;line-height:1.55
+}
+.pvp-paket-not svg{
+  flex:none;width:15px;height:15px;margin-top:1px;
+  stroke:var(--p-altin);fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round
+}
+
+/* ------------------------- kapanis (kapi gorseli) ------------------------- */
+.pvp-son{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(160deg,#2d1c14,#17100d 72%);
+  border-top:1px solid var(--p-kenar);
+  min-height:clamp(300px,30vw,420px);display:flex;align-items:center;
+  padding:clamp(44px,6vw,76px) 0
+}
+.pvp-son-gorsel{
+  position:absolute;inset:0;z-index:-1;
+  background-image:
+    linear-gradient(100deg,#17100d 12%,rgba(23,16,13,.92) 36%,rgba(23,16,13,.34) 62%,transparent 86%),
+    url('/pvp/kapi.webp');
+  background-size:cover,cover;
+  background-position:center,center right;
+  background-repeat:no-repeat,no-repeat
+}
+.pvp-son-ic{position:relative}
+.pvp-son h2{
+  font-size:clamp(24px,3.4vw,38px);font-weight:800;line-height:1.2;
+  letter-spacing:-.7px;color:var(--p-yazi);max-width:560px
+}
+.pvp-son-btn{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:26px}
+.pvp-tekdosya{display:inline-flex;align-items:center;gap:8px;color:var(--p-gri);font-size:13px}
+.pvp-tekdosya svg{width:16px;height:16px;stroke:var(--p-altin);fill:none;stroke-width:2.6}
+
+/* -------------------- ust menu: urun secici (PvP | TR) -------------------- */
+.urun-sec{
+  display:flex;gap:3px;padding:3px;border-radius:11px;
+  border:1px solid var(--cizgi);background:rgba(255,255,255,.035)
+}
+.urun-sec a{
+  padding:7px 17px;border-radius:8px;font-size:12.5px;font-weight:800;
+  letter-spacing:.6px;color:var(--gri);transition:color .18s,background .18s
+}
+.urun-sec a:hover{color:var(--beyaz)}
+.urun-sec a.aktif{
+  color:#2a1600;background:linear-gradient(135deg,#ffc584,#f0a850 55%,#dd8c34);
+  box-shadow:0 8px 20px -10px rgba(240,168,80,.9)
+}
+
+/* -------------------------------- duyarli -------------------------------- */
+@media(max-width:1100px){
+  .menu{gap:1px}
+  .menu a{padding:8px 10px;font-size:13px}
+}
+@media(max-width:980px){
+  .pvp-izgara{grid-template-columns:1fr}
+  .pvp-paketler{grid-template-columns:repeat(2,1fr)}
+  /* Dar ekranda gorsel arkaya cekilir, yazi ustte okunur kalir */
+  .pvp-hero-gorsel{
+    background-image:linear-gradient(180deg,rgba(23,16,13,.62),rgba(23,16,13,.94)),url('/pvp/hero.webp');
+    background-position:center,center top
+  }
+  .pvp-son-gorsel{
+    background-image:linear-gradient(180deg,rgba(23,16,13,.66),rgba(23,16,13,.95)),url('/pvp/kapi.webp');
+    background-position:center,center
+  }
+  .pvp-hero,.pvp-son{min-height:0}
+}
+@media(max-width:760px){
+  .pvp-destek-ic{grid-template-columns:1fr}
+  .pvp-destek-oge{padding:18px 0}
+  .pvp-destek-oge+.pvp-destek-oge{border-left:0;border-top:1px solid var(--p-kenar)}
+  .pvp-sunucu-liste{margin-left:0}
+  .pvp-sunucu-yazi p{max-width:none}
+  .pvp-son-btn{gap:14px}
+}
+@media(max-width:520px){
+  .pvp-paketler{grid-template-columns:1fr}
+  .pvp-sunucu-liste li{padding:10px 18px;font-size:13.5px}
+  .urun-sec a{padding:6px 13px;font-size:12px}
+  .pvp-kart{padding:18px}
 }

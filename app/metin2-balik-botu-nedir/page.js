@@ -7,8 +7,8 @@ import Alt from '../Alt';
 
 const ACIKLAMA =
   'Metin2 balık botu, balık tutma işlemini oyuncu yerine otomatik yapan yardımcı ' +
-  'programdır. Nasıl çalıştığını, ne işe yaradığını, iyi bir botta nelere bakılacağını ' +
-  've PvP sunucularında kullanımını adım adım anlattık.';
+  'programdır. Nasıl çalıştığını, ne işe yaradığını ve iyi bir botta nelere bakılacağını ' +
+  'adım adım anlattık.';
 
 export const metadata = sayfaMeta({
   baslik: 'Metin2 Balık Botu Nedir, Nasıl Çalışır?',
@@ -62,7 +62,7 @@ export default function NedirSayfa() {
       <article className="ic-sayfa">
         <div className="sar">
           <nav className="kirinti" aria-label="Sayfa yolu">
-            <Link href="/">Ana Sayfa</Link>
+            <Link href="/tr">Ana Sayfa</Link>
             <span>/</span>
             <span>Metin2 Balık Botu Nedir?</span>
           </nav>
@@ -81,12 +81,7 @@ export default function NedirSayfa() {
             <p>
               <strong>K34 Balık Botu</strong>, Metin2 için Türkçe geliştirilmiş bir balık
               botudur. Windows 10 ve 11’de çalışır, kurulum gerektirmez ve tek bir{' '}
-              <code>.exe</code> dosyasıdır. Gameforge TR sunucuları için <strong>K34</strong>,
-              PvP sunucuları için{' '}
-              <Link href="/pvp-balik-botu" className="ic-link">
-                K34 PvP
-              </Link>{' '}
-              sürümü vardır.
+              <code>.exe</code> dosyasıdır. Gameforge TR sunucuları için geliştirilmiştir.
             </p>
 
             <h2>Metin2 balık botu ne işe yarar?</h2>
@@ -171,24 +166,12 @@ export default function NedirSayfa() {
               </li>
             </ul>
 
-            <h2>PvP sunucularında balık botu</h2>
-            <p>
-              PvP sunucularının balık minigame’i Gameforge TR’den farklıdır (kırmızı halka) ve
-              client pencereleri farklı adlar taşır. Bu yüzden PvP için ayrı geliştirilmiş{' '}
-              <Link href="/pvp-balik-botu" className="ic-link">
-                K34 PvP
-              </Link>{' '}
-              kullanılır: Rascal dahil koruma sistemli PvP sunucularında çalışır, client’ı
-              listeden seçersin, envanter bakımını kendisi yapar. PvP sürümünde günlük çalışma
-              limiti ve hafta sonu kısıtı yoktur.
-            </p>
-
             <h2>Özet bilgiler</h2>
             <div className="nedir-tablo-sar">
               <table className="nedir-tablo">
                 <tbody>
                   <tr><th>Ürün adı</th><td>K34 Metin2 Balık Botu</td></tr>
-                  <tr><th>Oyun</th><td>Metin2 Gameforge TR (K34) · PvP sunucuları (K34 PvP)</td></tr>
+                  <tr><th>Oyun</th><td>Metin2 Gameforge TR</td></tr>
                   <tr><th>İşletim sistemi</th><td>Windows 10 / Windows 11</td></tr>
                   <tr><th>Kurulum</th><td>Gerekmez — tek .exe dosyası</td></tr>
                   <tr><th>Dil</th><td>Türkçe</td></tr>

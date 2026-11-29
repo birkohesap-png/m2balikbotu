@@ -5,7 +5,7 @@ import { JsonLd } from '@/lib/seo';
 const BASLIK = 'Metin2 Balık Botu | K34 — Otomatik Balık Tutma ve Yapboz Botu';
 const ACIKLAMA =
   'Metin2 balık botu — K34 ile 7/24 otomatik balık tut, balıkları pişir ve Balık Yapboz ' +
-  'etkinliğini en az denemeyle bitir. PvP sunucuları için K34 PvP. İnsansı fare hareketi, ' +
+  'etkinliğini en az denemeyle bitir. İnsansı fare hareketi, ' +
   'MultiAcc, Auto Login ve 7/24 Telegram desteği.';
 
 export const metadata = {

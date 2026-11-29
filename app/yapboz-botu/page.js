@@ -61,7 +61,7 @@ export default function YapbozSayfa() {
       <article className="ic-sayfa">
         <div className="sar">
           <nav className="kirinti" aria-label="Sayfa yolu">
-            <Link href="/">Ana Sayfa</Link>
+            <Link href="/tr">Ana Sayfa</Link>
             <span>/</span>
             <span>Balık Yapboz Botu</span>
           </nav>

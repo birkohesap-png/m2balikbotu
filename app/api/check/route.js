@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { sql, tablolariHazirla, engelliMi, sizmaKaydet } from '@/lib/db';
 import { lisansJetonu } from '@/lib/auth';
 import { ipAl } from '@/lib/sizma';
-import { botUrunu, urunUyumlu, urunKurallari, LISANS_URUN_AD } from '@/lib/urun';
+import { botUrunu, urunUyumlu, urunKurallari, katiCihazKilidi, LISANS_URUN_AD } from '@/lib/urun';
+import { rascalNonce, rascalHazir, rascalImzala } from '@/lib/rascal';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,6 +25,10 @@ export async function OPTIONS() {
  * TR / PvP (3 Eki 2026): anahtarin urunu ('tr'|'pvp'|'' secilmemis) botun
  * User-Agent'iyla karsilastirilir; uyusmazsa 'urun_uyumsuz' (sure BASLAMAZ).
  * PvP'de gunluk limit 0 ve hafta sonu serbest doner (lib/urun.js urunKurallari).
+ *
+ * RASCAL LAUNCHER (11 Eki 2026, UA 'K34Rascal/..'): istek `nonce` icermeli; yalniz
+ * urun='rascal' anahtar gecer, cihaz kilidi KATIDIR (20 dk geri donusum yok) ve
+ * cevap { vk, imza } ECDSA ile imzalidir (bkz. lib/rascal.js). Bot vk'si gitmez.
  *
  * SIZMA TESPITI (2 Eki 2026): her basarisiz deneme IP'siyle `sizma` tablosuna
  * yazilir (panel -> Sizma Girisimleri). Panelden engellenen IP/HWID/anahtar
@@ -58,8 +63,17 @@ export async function POST(req) {
 
   const ip = ipAl(req.headers);
   const kaydet = (sebep, ayrinti = '') => sizmaKaydet({ ip, sebep, anahtar, hwid, ayrinti });
-  // Istegi yapan bot TR mi PvP mi (User-Agent: 'K34/..' | 'K34PvP/..').
+  // Istegi yapan bot TR mi PvP mi Rascal mi (User-Agent: 'K34/..' | 'K34PvP/..' | 'K34Rascal/..').
   const botUrun = botUrunu(req.headers.get('user-agent'));
+  const rascal = botUrun === 'rascal';
+  // Rascal Launcher her istekte taze nonce yollar (cevap imzasina girer -> tekrar
+  // oynatma ise yaramaz). Sunucu imzalayamiyorsa AKTIVASYONDAN ONCE reddet ki
+  // yapilandirma hatasi musterinin suresini baslatmasin.
+  const nonce = rascal ? rascalNonce(govde.nonce) : '';
+  if (rascal && !nonce) return yanit({ ok: false, sebep: 'gecersiz', kalan_sn: 0 });
+  if (rascal && !rascalHazir()) {
+    return yanit({ ok: false, sebep: 'hata', mesaj: 'Sunucu yapilandirmasi eksik', kalan_sn: 0 });
+  }
 
   try {
     await tablolariHazirla();
@@ -128,7 +142,11 @@ export async function POST(req) {
         // Cozum: UZUN SUREDIR (20 dk+) gorulmeyen = OFFLINE en eski cihazi geri
         // donustur. Boylece ayni PC tekrar sigar; ama HEPSI aktifse (gercekten
         // max_cihaz kadar es zamanli PC) reddedilir -> per-PC koruma bozulmaz.
-        const { rows: olu } = await sql`
+        // RASCAL: KATI kilit - geri donusum YOK. Aksi halde sahibi PC'yi kapatinca
+        // anahtar 20 dk sonra arkadasin PC'sinde acilirdi. Yalniz admin sifirlar.
+        const { rows: olu } = katiCihazKilidi(l.urun)
+          ? { rows: [] }
+          : await sql`
           SELECT id FROM cihazlar
            WHERE lisans_id = ${l.id} AND son < NOW() - INTERVAL '20 minutes'
            ORDER BY son ASC LIMIT 1`;
@@ -158,6 +176,27 @@ export async function POST(req) {
       SELECT COUNT(*)::int AS n FROM cihazlar WHERE lisans_id = ${l.id}`;
 
     const bitisEpoch = Math.floor(bitis.getTime() / 1000);
+
+    // RASCAL: bot varlik anahtari (K34_VARLIK_ANAHTARI) ASLA gitmez; yerine
+    // launcher'a ozel vk + ECDSA imzasi doner.
+    if (rascal) {
+      const imz = rascalImzala({ anahtar, hwid, bitis: bitisEpoch, nonce });
+      if (!imz) return yanit({ ok: false, sebep: 'hata', mesaj: 'Sunucu yapilandirmasi eksik', kalan_sn: 0 });
+      return yanit({
+        ok: true,
+        sebep: 'gecerli',
+        kalan_sn: kalanSn,
+        paket: l.paket,
+        max_cihaz: l.max_cihaz,
+        cihaz_sayisi: say2[0].n,
+        bitis: bitisEpoch,
+        urun: 'rascal',
+        nonce,
+        vk: imz.vk,
+        imza: imz.imza,
+      });
+    }
+
     return yanit({
       ok: true,
       sebep: 'gecerli',
